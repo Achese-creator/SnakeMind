@@ -173,3 +173,65 @@ def encode_state(
     )
 
     return state
+
+
+def encode_state_v2(
+    observation: np.ndarray,
+    info: dict,
+) -> tuple[int, ...]:
+    """
+    Encode the original 10 features plus three obstacle-distance features.
+
+    Additional feature order:
+        10. Free cells before obstacle straight ahead
+        11. Free cells before obstacle to the right
+        12. Free cells before obstacle to the left
+
+    Distance values are capped at 4:
+        0 = obstacle immediately adjacent
+        1 = one free cell
+        2 = two free cells
+        3 = three free cells
+        4 = four or more free cells
+
+    The snake's body, including its tail, is treated as an obstacle
+    for these distance features.
+    """
+    observation = np.asarray(observation)
+
+    # Reuse the original encoder's input validation and baseline features.
+    base_state = encode_state(observation, info)
+
+    size = observation.shape[1]
+    head_x, head_y = info["head"]
+    direction = info["direction"]
+
+    occupied_body = observation[1].astype(bool)
+
+    distance_features = []
+
+    # Straight, right and left relative to the current heading.
+    for turn in RELATIVE_ACTION_TURNS:
+        next_direction = (direction + turn) % 4
+        dx, dy = DIRECTIONS[next_direction]
+
+        x, y = head_x, head_y
+        free_cells = 0
+
+        while True:
+            x += dx
+            y += dy
+
+            # Stop at a wall.
+            if not (0 <= x < size and 0 <= y < size):
+                break
+
+            # Stop at the snake's body.
+            if occupied_body[y, x]:
+                break
+
+            free_cells += 1
+
+        distance_features.append(min(free_cells, 4))
+
+    return base_state + tuple(distance_features)

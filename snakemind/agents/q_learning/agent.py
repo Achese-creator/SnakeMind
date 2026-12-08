@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 
 import numpy as np
 
@@ -16,6 +18,9 @@ class QLearningAgent(Agent):
         epsilon_decay: float = 0.995,
         min_epsilon: float = 0.05,
         seed: int | None = None,
+        state_encoder: Callable[
+            [np.ndarray, dict], tuple[int, ...]
+        ] = encode_state,
     ):
         if not 0 < alpha <= 1:
             raise ValueError("alpha must be in (0, 1].")
@@ -37,6 +42,7 @@ class QLearningAgent(Agent):
         self.epsilon = epsilon
         self.epsilon_decay = epsilon_decay
         self.min_epsilon = min_epsilon
+        self.state_encoder = state_encoder
 
         self.rng = np.random.default_rng(seed)
 
@@ -57,7 +63,7 @@ class QLearningAgent(Agent):
 
     def act(self, observation: np.ndarray, info: dict) -> int:
         """Choose an action using epsilon-greedy exploration."""
-        state = encode_state(observation, info)
+        state = self.state_encoder(observation, info)
 
         if self.rng.random() < self.epsilon:
             return int(self.rng.integers(0, 3))

@@ -137,3 +137,51 @@ def test_invalid_direction_is_rejected():
 
     with pytest.raises(ValueError):
         encode_state(observation, info)
+
+
+def test_enhanced_state_has_thirteen_features():
+    from snakemind.agents.q_learning.state import encode_state_v2
+
+    observation, info = make_state()
+
+    state = encode_state_v2(observation, info)
+
+    assert len(state) == 13
+    assert all(isinstance(value, int) for value in state)
+    assert all(value in (0, 1) for value in state[:10])
+    assert all(0 <= value <= 4 for value in state[10:])
+
+
+def test_enhanced_state_measures_relative_obstacle_distances():
+    from snakemind.agents.q_learning.state import encode_state_v2
+
+    observation, info = make_state(
+        head=(5, 5),
+        tail=(5, 7),
+        direction=1,
+        food=(7, 5),
+        body=[(8, 5), (5, 7)],
+    )
+
+    state = encode_state_v2(observation, info)
+
+    # Straight: two free cells before the body at (8, 5).
+    # Right: one free cell before the body at (5, 7).
+    # Left: four free cells before reaching the upper wall.
+    assert state[10:13] == (2, 1, 4)
+
+
+def test_enhanced_state_preserves_original_features():
+    from snakemind.agents.q_learning.state import (
+        encode_state,
+        encode_state_v2,
+    )
+
+    observation, info = make_state(
+        body=[(6, 5), (6, 6)],
+    )
+
+    original = encode_state(observation, info)
+    enhanced = encode_state_v2(observation, info)
+
+    assert enhanced[:10] == original

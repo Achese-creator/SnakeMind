@@ -1,8 +1,10 @@
+
 from pathlib import Path
 
 from snakemind.agents.random_agent import RandomAgent
 from snakemind.agents.hamiltonian_agent import HamiltonianAgent
 from snakemind.agents.q_learning.agent import QLearningAgent
+from snakemind.agents.q_learning.state import encode_state_v2
 from snakemind.agents.q_learning.training import train_agent
 from snakemind.env import SnakeEnv
 from snakemind.evaluation import (
@@ -27,7 +29,7 @@ def make_env():
 
 def main():
     print("=" * 55)
-    print("SNAKEMIND: CONTROLLED AGENT COMPARISON")
+    print("SNAKEMIND: EXPERIMENT D - ENHANCED STATE ENCODING")
     print("=" * 55)
 
     print(f"\nTraining Q-learning for {TRAINING_EPISODES} episodes...")
@@ -42,25 +44,32 @@ def main():
         agent=QLearningAgent(
             epsilon_decay=0.999,
             seed=TRAINING_SEED,
+            state_encoder=encode_state_v2,
         ),
     )
+
+    # Preserve the final training epsilon for experiment reporting.
+    final_training_epsilon = q_agent.epsilon
 
     # Disable exploration for policy evaluation.
     q_agent.epsilon = 0.0
 
-    output_dir = Path("results/q_learning")
+    output_dir = Path("results/q_learning/experiments")
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    training_path = output_dir / "training_metrics.csv"
+    training_path = output_dir / "experiment_d_training.csv"
+    comparison_path = output_dir / "experiment_d_comparison.csv"
+
     save_results_csv(training_history, training_path)
 
     print(f"Training completed. Visited states: {len(q_agent.q_table)}")
+    print(f"Final training epsilon: {final_training_epsilon}")
     print(f"Training metrics saved to: {training_path}")
 
     agents = {
         "RandomAgent": RandomAgent(seed=42),
         "HamiltonianAgent": HamiltonianAgent(),
-        "QLearningAgent": q_agent,
+        "QLearningAgent_D": q_agent,
     }
 
     all_results = []
@@ -78,19 +87,17 @@ def main():
             record["agent"] = name
 
         summary = summarize_results(results)
-
         all_results.extend(results)
 
         print(f"\n{name}")
         for metric, value in summary.items():
             print(f"{metric}: {value}")
 
-    output_path = output_dir / "agent_comparison.csv"
-    save_results_csv(all_results, output_path)
+    save_results_csv(all_results, comparison_path)
 
     print("\n" + "=" * 55)
-    print("COMPARISON COMPLETE")
-    print(f"Results saved to: {output_path}")
+    print("EXPERIMENT D COMPLETE")
+    print(f"Results saved to: {comparison_path}")
     print("=" * 55)
 
 

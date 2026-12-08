@@ -2,7 +2,6 @@ from collections.abc import Callable
 from typing import Any
 
 from snakemind.agents.q_learning.agent import QLearningAgent
-from snakemind.agents.q_learning.state import encode_state
 
 
 def train_agent(
@@ -40,7 +39,7 @@ def train_agent(
             truncated = False
 
             while not (terminated or truncated):
-                state = encode_state(observation, info)
+                state = agent.state_encoder(observation, info)
 
                 action = agent.act(observation, info)
 
@@ -53,7 +52,7 @@ def train_agent(
                 next_state = (
                     None
                     if terminated
-                    else encode_state(next_observation, next_info)
+                    else agent.state_encoder(next_observation, next_info)
                 )
 
                 agent.update(

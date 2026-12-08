@@ -110,3 +110,54 @@ experimental configuration, not a claim of optimality.
 
 **Revisit when:** Evaluation is expanded to more seeds, confidence intervals
 are calculated, or the state representation and training methodology change.
+
+## ADR-012: Enhanced 13-Feature Tabular Q-Learning State Representation
+
+**Status:** Accepted provisionally
+
+**Decision:** Retain the enhanced 13-feature state encoder as the current
+best-performing tabular Q-Learning representation. Preserve the original
+10-feature encoder for controlled comparisons.
+
+**Context:** The original encoder represents immediate danger, relative
+food direction and food distance using 10 binary features. Experiment D
+investigated whether adding relative obstacle-distance information could
+improve navigation.
+
+**Implementation:** The enhanced encoder retains the original 10 features
+and adds three obstacle-distance features:
+- Straight ahead.
+- Right.
+- Left.
+
+Each additional feature represents the number of free cells before an
+obstacle, capped at four.
+
+**Evidence:** Experiment D used 5,000 training episodes, training seed
+2026, epsilon decay 0.999 and evaluation seeds 100–109.
+
+Compared with Experiment B, D achieved:
+- Mean score: 18.7 versus 16.0.
+- Mean survival: 204.3 versus 145.8 steps.
+- Mean episode return: 174.967 versus 148.552.
+- Mean final length: 21.7 versus 19.0.
+- Visited states: 3,317 versus 188.
+
+In paired evaluation, D scored higher on 7 seeds, tied on 1 and scored
+lower on 2. The mean paired score difference was +2.70.
+
+**Rationale:** The enhanced representation produced better aggregate
+pilot evaluation results and gives the agent additional local obstacle
+information.
+
+**Limitations:**
+- Only ten evaluation seeds were used.
+- Statistical significance has not been established.
+- The larger Q-table may increase state sparsity.
+- The representation does not fully describe the snake's body geometry.
+- Neither learned configuration achieved board completion.
+- The experiment does not prove that state aliasing has been eliminated.
+
+**Revisit when:** Evaluation is expanded, confidence intervals and paired
+statistical tests are calculated, or alternative state representations
+are investigated.
