@@ -341,9 +341,10 @@ board.
 The increased number of visited states may improve state discrimination
 while also distributing experience across a larger Q-table.
 
-**Provisional working configuration:** retain the 13-feature encoder and
-the 0.999 epsilon decay schedule. Preserve the original 10-feature encoder
-for controlled comparisons.
+**Current experimental position:** retain both the original 10-feature
+and enhanced 13-feature encoders. Experiment E found a positive but
+statistically inconclusive mean paired score difference. Neither encoder
+is designated as the definitive best configuration.
 
 Experiment D CSV artifacts:
 - `results/q_learning/experiments/experiment_d_training.csv`
@@ -355,3 +356,92 @@ Next steps:
 - Investigate state visitation frequency and Q-table sparsity.
 - Examine the training plateau and potential improvements to the
   tabular representation before moving to neural-network agents.
+
+
+## Tabular Q-Learning: Experiment E — Multi-Seed Robustness
+
+Experiment E investigated whether the improvement observed with the
+enhanced 13-feature encoder in Experiment D was reproducible across
+independent training runs.
+
+### Experimental configuration
+
+| Parameter | Configuration |
+|---|---:|
+| Board size | 10 × 10 |
+| Encoders | Original 10-feature and enhanced 13-feature |
+| Independent training seeds | 2026–2030 |
+| Training episodes per run | 5,000 |
+| Evaluation seeds per trained agent | 100–119 |
+| Epsilon decay | 0.999 |
+| Minimum epsilon | 0.05 |
+| Evaluation exploration | Disabled |
+
+Both encoders used matched training seeds and identical evaluation seeds.
+
+### Results
+
+| Metric | Original | Enhanced |
+|---|---:|---:|
+| Mean score across training runs | 17.26 | 18.46 |
+| Mean survival across training runs | 166.70 | 313.24 |
+| Mean visited Q-table states | 189 | 3,327 |
+| Board completion rate | 0% | 0% |
+
+### Paired training-run comparison
+
+| Training seed | Original mean score | Enhanced mean score | Difference |
+|---|---:|---:|---:|
+| 2026 | 17.20 | 19.80 | +2.60 |
+| 2027 | 16.80 | 18.35 | +1.55 |
+| 2028 | 15.65 | 16.80 | +1.15 |
+| 2029 | 19.55 | 18.55 | -1.00 |
+| 2030 | 17.10 | 18.80 | +1.70 |
+
+- Mean paired score difference: +1.20.
+- Standard deviation of paired differences: 1.34.
+- 95% confidence interval: [-0.46, +2.86].
+- Enhanced encoder wins: 4.
+- Ties: 0.
+- Enhanced encoder losses: 1.
+- Mean paired survival difference: +146.54 steps.
+
+### Interpretation
+
+The enhanced encoder achieved a higher mean score in four of five
+matched training runs. However, the 95% confidence interval for the
+mean paired score difference includes zero. The experiment therefore
+does not establish a statistically significant improvement.
+
+The enhanced encoder also visited approximately 3,327 states compared
+with 189 for the original encoder. Its larger state space may increase
+learning sparsity.
+
+The enhanced encoder's survival results were highly variable. In
+particular, training seed 2028 produced substantially higher survival
+than the other enhanced runs. Survival improvement should therefore
+not be interpreted independently of this variability.
+
+Neither encoder completed the board during evaluation.
+
+### Research decision
+
+Retain both encoders as experimental baselines. Do not designate the
+enhanced encoder as definitively superior.
+
+The results justify further investigation of state representation,
+state visitation frequency, learning stability and generalisation.
+
+### Experiment artifacts
+
+- `scripts/experiment_e_robustness.py`
+- `results/q_learning/experiments/experiment_e_episode_results.csv`
+- `results/q_learning/experiments/experiment_e_run_summary.csv`
+- `results/q_learning/experiments/experiment_e_paired_comparison.csv`
+
+### Next investigation
+
+- Examine state visitation frequency and Q-table sparsity.
+- Investigate why survival performance varies across training seeds.
+- Expand independent training runs before making stronger statistical claims.
+- Establish a reliable tabular benchmark before comparing neural-network agents.

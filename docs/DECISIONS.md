@@ -161,3 +161,39 @@ information.
 **Revisit when:** Evaluation is expanded, confidence intervals and paired
 statistical tests are calculated, or alternative state representations
 are investigated.
+
+
+## ADR-013: Retain Both Tabular State Representations After Experiment E
+
+**Status:** Accepted
+
+**Decision:** Retain both the original 10-feature and enhanced 13-feature
+Q-learning encoders. Neither is designated as the definitive superior
+representation.
+
+**Context:** Experiment D showed promising results for the enhanced
+encoder on ten evaluation seeds. Experiment E tested whether this
+advantage persisted across five independent matched training runs.
+
+**Evidence:**
+- Original mean score: 17.26.
+- Enhanced mean score: 18.46.
+- Mean paired score difference: +1.20.
+- 95% confidence interval: -0.46 to +2.86.
+- Enhanced encoder wins: 4 of 5 training runs.
+- Enhanced encoder losses: 1 of 5 training runs.
+- Neither encoder achieved board completion.
+
+**Rationale:** The enhanced encoder has a positive observed mean
+difference, but the confidence interval includes zero. Its larger
+state space also creates a potential sparsity trade-off. The available
+evidence does not justify discarding the original representation or
+declaring the enhanced representation superior.
+
+**Consequences:** Both encoders remain available for future experiments.
+Future comparisons should preserve matched seeds, report variability
+across independent training runs, and investigate state-space sparsity.
+
+**Revisit when:** Additional independent training runs, alternative
+state representations, or stronger generalisation evidence become
+available.
