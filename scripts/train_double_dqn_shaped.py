@@ -18,12 +18,18 @@ def main():
     )
     parser.add_argument("--episodes", type=int, default=500)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument(
+        "--results-dir",
+        type=Path,
+        default=Path("results/double_dqn_shaped"),
+        help="Directory for training metrics, evaluation results, and checkpoint.",
+    )
     args = parser.parse_args()
 
     if args.episodes < 1:
         parser.error("--episodes must be at least 1")
 
-    results_dir = Path("results/double_dqn_shaped")
+    results_dir = args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
 
     train_env_factory = lambda: SnakeEnv(

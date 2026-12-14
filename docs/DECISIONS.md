@@ -197,3 +197,88 @@ across independent training runs, and investigate state-space sparsity.
 **Revisit when:** Additional independent training runs, alternative
 state representations, or stronger generalisation evidence become
 available.
+
+
+---
+
+## ADR-014: Retain Both Shaped Double DQN Variants as Experimental Baselines
+
+**Status:** Accepted
+
+**Date:** December 2026
+
+### Context
+
+The initial DQN experiments showed that standard DQN and Double DQN struggled to learn reliable food-collection behaviour.
+
+Potential-based reward shaping changed agent behaviour but did not establish reliable performance. A direction-aware observation encoder was subsequently introduced to provide explicit information about the snake head's orientation.
+
+The direction-aware encoder expands the original three-channel observation into seven channels by adding four head-direction channels.
+
+A matched multi-seed experiment was conducted to investigate whether this representation improved shaped Double DQN performance.
+
+### Experiment configuration
+
+- Board size: 10 × 10.
+- Training episodes: 500 per run.
+- Independent training seeds: 2026–2030.
+- Evaluation seeds: 100–109.
+- Evaluation step limit: 10,000.
+- Compared variants:
+  - Shaped Double DQN.
+  - Direction-aware shaped Double DQN.
+
+Both variants used matched training seeds and evaluation conditions.
+
+### Results
+
+| Metric | Shaped Double DQN | Direction-aware |
+|---|---:|---:|
+| Mean evaluation score | 0.50 | 0.60 |
+| Mean survival steps | 8,604.6 | 8,805.2 |
+| Mean episode return | -82.445 | -83.251 |
+| Collision rate | 14% | 12% |
+| Board completion rate | 0% | 0% |
+
+The mean paired score difference was +0.10 in favour of the direction-aware variant.
+
+The 95% confidence interval was [-0.3118, +0.5118], which includes zero.
+
+Across the five matched training seeds:
+- Direction-aware improved on 3 seeds.
+- Direction-aware regressed on 2 seeds.
+- No seeds produced a tie.
+
+### Decision
+
+Retain both shaped Double DQN variants as experimental baselines.
+
+The direction-aware encoder will remain available for future comparisons, but it will not be designated as a proven improvement.
+
+Neither variant is considered a successful learned policy at this stage. Both remain substantially below the Hamiltonian planning baseline, and neither completed the board during evaluation.
+
+### Rationale
+
+The direction-aware variant showed a small positive difference in mean evaluation score and a slightly lower observed collision rate.
+
+However, the confidence intervals include zero, and the comparison involved only five independent training seeds. The evidence is insufficient to establish a reliable performance improvement.
+
+Retaining both variants preserves the ability to investigate observation representation without overstating the experimental findings.
+
+### Consequences
+
+- Both implementations remain in the codebase.
+- Both experiment result sets remain available for reproducibility.
+- Future comparisons must use matched training and evaluation conditions.
+- Additional training seeds are required before stronger statistical claims.
+- Further DQN work should prioritize diagnosing repetitive policies, poor food collection and weak learned behaviour.
+- PPO and NEAT should not be introduced merely to compensate for unresolved DQN limitations.
+
+### Experiment artifacts
+
+- `scripts/train_double_dqn_shaped.py`
+- `scripts/train_direction_aware_double_dqn_shaped.py`
+- `scripts/analyze_matched_dqn.py`
+- `results/matched/run_summaries.csv`
+- `results/matched/paired_evaluation_differences.csv`
+- `results/matched/paired_training_seed_differences.csv`

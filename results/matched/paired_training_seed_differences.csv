@@ -1,0 +1,6 @@
+training_seed,mean_difference_score,mean_difference_survival_steps,mean_difference_episode_return,mean_difference_final_length,mean_difference_collision
+2026,0.4,-0.9,4.009000000001524,0.4,0.0
+2027,-0.3,1991.8,-20.92000000000285,-0.3,-0.2
+2028,-0.2,1996.6,-19.968000000002323,-0.2,-0.2
+2029,0.4,-1988.4,21.886000000002316,0.4,0.2
+2030,0.2,-996.2,10.963000000000367,0.2,0.1

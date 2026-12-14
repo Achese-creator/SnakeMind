@@ -1,0 +1,11 @@
+seed,score,survival_steps,episode_return,final_length,terminated,truncated,termination_reason
+100,0,10000,-100.00000000001425,3,False,True,time_limit
+101,0,10000,-100.00000000001425,3,False,True,time_limit
+102,0,10000,-100.00000000001425,3,False,True,time_limit
+103,1,10000,-90.00000000000897,4,False,True,time_limit
+104,0,10000,-100.00000000001425,3,False,True,time_limit
+105,0,10000,-100.00000000001425,3,False,True,time_limit
+106,1,10000,-90.00000000000897,4,False,True,time_limit
+107,0,10000,-100.00000000001425,3,False,True,time_limit
+108,1,10000,-90.00000000000897,4,False,True,time_limit
+109,1,10000,-90.00000000000897,4,False,True,time_limit
